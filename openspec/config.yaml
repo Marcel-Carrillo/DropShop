@@ -1,0 +1,145 @@
+schema: spec-driven
+
+context: |
+  Proyecto: DropShop — Backend de Operaciones de Dropshipping y Dashboard de Admin
+
+  Dominio:
+  DropShop automatiza el flujo de trabajo de lanzar y operar tiendas de
+  dropshipping para productos virales y vendibles, usando Shopify como
+  plataforma de tienda y checkout, y anuncios de pago en redes sociales
+  (empezando por Meta Ads) para la adquisición de clientes. Este repositorio
+  NO es la tienda — eso es Shopify. Este repositorio construye los
+  "trabajadores de IA" internos y el backend/dashboard de operaciones detrás
+  de ella:
+
+  * product-scout: investiga candidatos de producto usando datos externos
+    reales (Meta Ad Library API, TikTok Creative Center, Google Trends),
+    cruzados con el catálogo de proveedores y márgenes (BigBuy, Spocket,
+    InnovaGoods, Alibaba Group, Zentrada, DP).
+  * content-generator: genera copy de producto, ofertas y guiones de anuncio
+    mediante la API de Claude, vinculados a un candidato de producto
+    específico.
+  * store-sync: publica productos aprobados en la tienda Shopify en
+    producción a través de la Shopify Admin API.
+  * admin dashboard: interfaz React de uso exclusivamente interno para
+    revisar candidatos de producto, contenido generado, campañas y gasto.
+
+  El modelo operativo es automatización con validación manual: product-scout
+  muestra candidatos, content-generator produce borradores, y una persona
+  aprueba antes de publicar en Shopify o de comprometer gasto publicitario
+  real. La automatización completa de estas validaciones es un paso futuro,
+  no la primera versión.
+
+  Stack tecnológico:
+
+  * Backend: Node.js, TypeScript, Express, Prisma, PostgreSQL
+  * Frontend: React, TypeScript, React Router, React Bootstrap, Axios (solo dashboard interno de admin)
+  * Testing: Jest, React Testing Library, Playwright, verificación de endpoints con curl/sandbox
+  * Integraciones: Shopify Admin API, Meta Ad Library API, Meta Marketing API, TikTok Creative Center, Google Trends, BigBuy API, Claude API
+  * Entorno de despliegue: todavía no decidido — no asumir un proveedor cloud sin aprobación explícita del usuario
+
+  Arquitectura:
+
+  * Backend orientado a pipelines/servicios: clientes de integración → servicios → repositorios (Prisma)
+  * Sin API pública de cara al cliente — solo una API interna de admin bajo /api/admin/...
+  * Shopify es la tienda y el checkout de cara al cliente; es externo a este repositorio
+  * Los artefactos técnicos deben mantenerse en español
+
+  Documentación principal:
+
+  * Empezar siempre con docs/base-standards.md.
+  * Cargar documentación adicional de forma selectiva según el tipo de tarea.
+  * Trabajo de backend/servicios: docs/backend-standards.md, docs/data-model.md, docs/api-spec.yml, docs/openspec-tasks-mandatory-steps.md.
+  * Trabajo de integración con APIs externas: docs/integrations-standards.md, docs/data-model.md, docs/openspec-tasks-mandatory-steps.md.
+  * Trabajo del dashboard de admin: docs/frontend-standards.md, docs/api-spec.yml, docs/openspec-tasks-mandatory-steps.md.
+  * Trabajo de documentación: docs/documentation-standards.md y los documentos específicos que se están actualizando.
+  * Viabilidad de nicho/producto, análisis de margen, o estrategia de presupuesto publicitario: docs/data-model.md, ai-specs/agents/growth-strategy-analyst.md.
+
+  Agentes de IA:
+
+  * ai-specs/agents/backend-developer.md para planificación y revisión de servicios/repositorios/API de admin de backend
+  * ai-specs/agents/frontend-developer.md para planificación y revisión del dashboard de admin
+  * ai-specs/agents/integrations-developer.md para planificación y revisión de clientes de API externas (Shopify, Meta, TikTok, Google Trends, BigBuy, Claude)
+  * ai-specs/agents/growth-strategy-analyst.md para viabilidad de nicho/producto, cálculo de margen, y estrategia de presupuesto publicitario
+
+  Skills:
+
+  * ai-specs/skills/ contiene flujos de trabajo e instrucciones de skills reutilizables.
+  * Cuando una tarea coincida con un skill, leer y aplicar el SKILL.md correspondiente antes de crear o actualizar artefactos de OpenSpec.
+
+  Reglas de negocio críticas:
+
+  * Un CandidatoProducto nunca debe existir sin al menos una SenalInvestigacion real y con timestamp — sin datos fabricados o estimados-como-si-fueran-reales.
+  * La viabilidad de producto se juzga según el margen neto (coste de proveedor + IVA + comisión de pasarela de pago + CPA estimado), nunca según el margen bruto en solitario.
+  * El presupuesto publicitario debe concentrarse, no diluirse: un test debe gastar al menos ~3-4x el CPA estimado por creatividad/audiencia, con un mínimo práctico de entre 50 y 75€ por test.
+  * Criterio de eliminación: una creatividad que alcance 50€ de gasto con cero eventos de "añadir al carrito" debe marcarse para eliminación.
+  * Los costes de proveedor, referencias de proveedor, y todas las credenciales de APIs externas nunca deben exponerse a través de la API de admin, el dashboard, o los logs.
+  * Publicar un CandidatoProducto en Shopify y activar una CampanaPublicitaria con presupuesto real requieren ambos una aprobación humana registrada (aprobadoEn/aprobadoPor).
+  * El contenido generado (ActivoContenido) siempre debe referenciar qué CandidatoProducto y qué versión de prompt/plantilla lo produjo.
+  * La primera versión prioriza las validaciones manuales de aprobación sobre la automatización prematura.
+
+  Reglas globales de redacción (aplican a TODO artefacto — propuesta, specs, diseño, tareas):
+
+  * Antes de crear cualquier artefacto, leer y aplicar docs/base-standards.md.
+  * Mantener todos los artefactos técnicos en español.
+  * Mantener los cambios pequeños, enfocados e incrementales.
+  * No cambiar el stack tecnológico, la arquitectura, la estructura de carpetas, el motor de base de datos, el estilo de API, el framework de testing, el modelo de despliegue, el modelo de negocio, los supuestos de validación manual de aprobación, las reglas de documentación, las reglas de agentes de IA, o las reglas del flujo de trabajo de OpenSpec sin aprobación explícita del usuario.
+  * Usar carga selectiva de contexto para reducir el uso de tokens. No leer toda la documentación por defecto.
+  * Usar docs/data-model.md y docs/api-spec.yml como fuente de verdad para entidades, relaciones, contratos de API, esquemas, y reglas de negocio, pero cargarlos solo cuando la tarea afecte a modelos de datos, APIs, persistencia, o reglas de negocio.
+  * Usar docs/integrations-standards.md como fuente de verdad para las convenciones de cliente de API externa; cargarlo solo cuando la tarea toque un cliente de integración.
+  * Actualizar la documentación técnica cuando los cambios afecten a modelos de datos, APIs, comportamiento de backend, comportamiento del dashboard, clientes de integración, configuración inicial, testing, o reglas de negocio.
+  * Para trabajo exclusivo de backend, leer solo docs/base-standards.md, docs/backend-standards.md, docs/data-model.md, docs/api-spec.yml, docs/openspec-tasks-mandatory-steps.md, y ai-specs/agents/backend-developer.md.
+  * Para trabajo exclusivo de clientes de integración, leer solo docs/base-standards.md, docs/integrations-standards.md, docs/data-model.md, docs/openspec-tasks-mandatory-steps.md, y ai-specs/agents/integrations-developer.md.
+  * Para trabajo exclusivo de frontend, leer solo docs/base-standards.md, docs/frontend-standards.md, docs/api-spec.yml, docs/openspec-tasks-mandatory-steps.md, y ai-specs/agents/frontend-developer.md.
+  * Para trabajo exclusivo de documentación, leer solo docs/base-standards.md, docs/documentation-standards.md, y los documentos que se están actualizando.
+  * Para trabajo de estrategia de crecimiento o viabilidad de producto, leer solo docs/base-standards.md, docs/data-model.md, y ai-specs/agents/growth-strategy-analyst.md.
+  * Cargar documentación de varias áreas solo cuando el cambio solicitado afecte explícitamente a varias áreas.
+  * No cargar estándares de frontend para tareas exclusivas de backend/integraciones salvo que el cambio requiera análisis de impacto en el dashboard; no cargar estándares de backend/integraciones para tareas exclusivas de frontend salvo que el cambio requiera cambios de API/datos.
+
+rules:
+
+  proposal:
+    - Describir claramente el problema de negocio y el resultado esperado para product-scout, content-generator, store-sync, o el dashboard de admin.
+    - Incluir una sección de "No-objetivos".
+    - Incluir los conceptos de dominio afectados como Nicho, CandidatoProducto, SenalInvestigacion, ProductoProveedor, Tienda, ProductoTienda, ActivoContenido, CampanaPublicitaria, CreatividadAnuncio, o RegistroGastoAnuncio cuando sea relevante.
+    - Indicar si el cambio afecta a una integración con API externa, al dashboard de admin, o a ambos.
+    - Mencionar explícitamente cualquier impacto en la trazabilidad de datos reales (SenalInvestigacion), el cálculo de margen, las reglas de presupuesto publicitario, o las validaciones de aprobación.
+    - Mantener el alcance enfocado y evitar automatizar prematuramente las validaciones manuales de aprobación salvo que se solicite explícitamente.
+
+  design:
+    - Usar carga selectiva de contexto antes de leer documentación.
+    - Para cambios relacionados con backend, leer docs/backend-standards.md y ai-specs/agents/backend-developer.md.
+    - Para cambios de integración con API externa, leer docs/integrations-standards.md y ai-specs/agents/integrations-developer.md.
+    - Para cambios del dashboard de admin, leer docs/frontend-standards.md y ai-specs/agents/frontend-developer.md.
+    - Para cambios de viabilidad de nicho/producto o presupuesto publicitario, leer ai-specs/agents/growth-strategy-analyst.md.
+    - "Identificar las capas afectadas solo cuando el backend esté en el alcance: clientes de integración, servicios, repositorios, y la API de admin."
+    - "Identificar las áreas del dashboard afectadas solo cuando el frontend esté en el alcance: rutas, componentes, servicios, y flujos de aprobación."
+    - Identificar si el esquema de Prisma, las migraciones, los repositorios, los servicios, los clientes de integración, los controladores, las rutas, los servicios del dashboard, o los componentes React necesitan cambios.
+    - Definir explícitamente cómo se mantienen excluidos los costes de proveedor, las credenciales de API, y los datos no verificados/fabricados cuando el cambio toca datos de investigación o de proveedor.
+
+  tasks:
+    - Antes de ejecutar el Paso 0, aplicar ai-specs/skills/using-git-worktrees/SKILL.md para determinar la estrategia de aislamiento del workspace (checkout actual vs. Git worktree).
+    - Antes de crear o actualizar tasks.md, leer docs/openspec-tasks-mandatory-steps.md.
+    - El Paso 0 siempre debe ser "Crear Rama de Feature" y debe ser el primer paso.
+    - Incluir "Revisar y Actualizar Tests Unitarios Existentes (OBLIGATORIO)".
+    - Incluir "Ejecutar Tests Unitarios y Verificar Estado de la Base de Datos (OBLIGATORIO)".
+    - Incluir "Testing Manual de Endpoints con curl (OBLIGATORIO - EL AGENTE DEBE EJECUTARLO)" para cambios en la API de admin.
+    - Incluir "Verificación Real/Sandbox de API Externa (OBLIGATORIO - EL AGENTE DEBE EJECUTARLO)" para cambios que toquen clientes de Shopify, Meta, TikTok, Google Trends, BigBuy, o Claude API.
+    - Incluir "Testing E2E con Playwright MCP (OBLIGATORIO si aplica - EL AGENTE DEBE EJECUTARLO)" para cambios de flujo del dashboard de admin.
+    - Incluir "Actualizar Documentación Técnica (OBLIGATORIO)".
+    - Incluir "Hacer Commit y Crear Pull Request (OBLIGATORIO - ÚLTIMO PASO)" como paso final de todo cambio. Cargar ai-specs/skills/commit/SKILL.md y ejecutar commit + git push + gh pr create. Informar la URL de la PR en el chat.
+    - Incluir rutas de informe bajo specs/<nombre-del-cambio>/reports/ para verificación de tests unitarios/base de datos, testing de endpoints con curl, verificación de API externa, y testing E2E cuando corresponda.
+    - Las tareas deben incluir restauración del estado de la base de datos para operaciones de test de CREAR, ACTUALIZAR, y ELIMINAR.
+    - Las tareas no deben delegar el testing manual al usuario.
+    - Las tareas no deben terminar sin un commit y una Pull Request. Un cambio sin PR no está completo.
+    - Durante `/opsx:apply`, el agente DEBE marcar cada subtarea completada como `- [x]` en `tasks.md` inmediatamente sobre la marcha (el usuario no debe necesitar pedirlo). Los pasos de verificación se marcan solo después de que los tests/informes pasen; ver docs/openspec-tasks-mandatory-steps.md §7.2.
+
+  specs:
+    - Usar criterios de aceptación claros, y establecer las reglas de negocio antes que los detalles de implementación.
+    - Incluir casos límite y escenarios de error, especialmente casos de fallo/límite de tasa/datos parciales de API externa.
+    - Separar los requisitos de investigación/generación de contenido de los requisitos de store-sync/campaña de anuncios.
+    - Mantener las specs alineadas con docs/data-model.md y docs/api-spec.yml cuando el cambio afecte a entidades, relaciones, endpoints, esquemas, o reglas de negocio.
+    - Referenciar docs/data-model.md cuando los requisitos afecten a entidades, campos, relaciones, o reglas de validación, y docs/api-spec.yml cuando afecten a endpoints de la API de admin, cuerpos de petición, cuerpos de respuesta, o códigos de estado.
+    - Usar el lenguaje de dominio de DropShop de forma consistente (CandidatoProducto, SenalInvestigacion, ProductoProveedor, ProductoTienda, ActivoContenido, CampanaPublicitaria, CreatividadAnuncio, RegistroGastoAnuncio).
+    - No mezclar el estado de CandidatoProducto, el estado de CampanaPublicitaria, y el estado de CreatividadAnuncio.
+    - Preservar la distinción entre datos de investigación reales obtenidos y contenido creativo generado (SenalInvestigacion vs. ActivoContenido).

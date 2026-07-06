@@ -1,0 +1,99 @@
+openapi: 3.0.3
+info:
+  title: API de Admin de DropShop
+  description: >
+    API de uso exclusivamente interno que da soporte al dashboard de admin de
+    DropShop. No hay ninguna API pública/de cara al cliente en este
+    repositorio — los clientes interactúan directamente con Shopify. Esta
+    especificación es la fuente de verdad para los endpoints de admin;
+    actualizarla cada vez que cambien las rutas, las formas de
+    petición/respuesta o los códigos de estado. Todavía no hay ningún
+    endpoint implementado — esta es la superficie planificada.
+  version: 0.1.0
+servers:
+  - url: /api/admin
+paths:
+  /candidatos-producto:
+    get:
+      summary: Listar candidatos de producto
+      responses:
+        "200":
+          description: OK
+  /candidatos-producto/{id}:
+    get:
+      summary: Obtener un candidato de producto con sus señales de investigación y desglose de margen
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+        "404":
+          description: No encontrado
+  /candidatos-producto/{id}/aprobar:
+    post:
+      summary: Aprobar un candidato de producto (establece aprobadoEn/aprobadoPor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Aprobado
+        "409":
+          description: No se puede aprobar — falta señal de investigación o datos de margen
+  /activos-contenido:
+    get:
+      summary: Listar activos de contenido generado, filtrables por candidatoProductoId
+      parameters:
+        - name: candidatoProductoId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /campanas:
+    get:
+      summary: Listar campañas de anuncios
+      responses:
+        "200":
+          description: OK
+  /campanas/{id}:
+    get:
+      summary: Obtener una campaña con sus creatividades y registros de gasto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /campanas/{id}/activar:
+    post:
+      summary: Activar una campaña para gasto en vivo (requiere aprobación y validaciones de presupuesto mínimo)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Activada
+        "422":
+          description: Violación de regla de negocio — presupuesto por debajo del mínimo, o falta aprobación
+  /tiendas:
+    get:
+      summary: Listar tiendas Shopify conectadas
+      responses:
+        "200":
+          description: OK
