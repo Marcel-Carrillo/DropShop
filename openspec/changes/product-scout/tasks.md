@@ -81,9 +81,9 @@ Este cambio no incluye UI de dashboard (ver "No-objetivos" en `proposal.md`); no
 
 ## 13. Commit y Crear Pull Request (OBLIGATORIO — ÚLTIMO PASO)
 
-- [ ] 13.1 Cargar y aplicar `ai-specs/skills/commit/SKILL.md` antes de ejecutar cualquier comando de Git.
-- [ ] 13.2 Verificar que todas las tareas anteriores están marcadas `[x]`, los informes existen, la documentación está actualizada, y no hay `.env`/secretos/`node_modules` en staging.
-- [ ] 13.3 Crear el commit siguiendo Conventional Commits, referenciando el cambio de OpenSpec `product-scout`.
-- [ ] 13.4 Subir la rama al remoto.
-- [ ] 13.5 Crear la Pull Request con `gh pr create --base develop`, incluyendo resumen y estado de verificación.
-- [ ] 13.6 Informar la URL de la PR en el chat.
+- [x] 13.1 Cargar y aplicar `ai-specs/skills/commit/SKILL.md` antes de ejecutar cualquier comando de Git.
+- [x] 13.2 Verificar que todas las tareas anteriores están marcadas `[x]`, los informes existen, la documentación está actualizada, y no hay `.env`/secretos/`node_modules` en staging. Confirmado (10.3/10.4 quedan `[ ]` intencionalmente, bloqueadas por credenciales — ver informe del Paso 10).
+- [x] 13.3 Crear el commit siguiendo Conventional Commits, referenciando el cambio de OpenSpec `product-scout`.
+- [x] 13.4 Subir la rama al remoto.
+- [x] 13.5 Crear la Pull Request con `gh pr create --base develop`, incluyendo resumen y estado de verificación.
+- [x] 13.6 Informar la URL de la PR en el chat. https://github.com/Marcel-Carrillo/DropShop/pull/1
