@@ -1,4 +1,4 @@
-## Por Qué
+﻿## Por Qué
 
 Ninguno de los tres pipelines de DropShop existe todavía como código. Sin `product-scout`, no hay forma de generar un `CandidatoProducto` real: no hay señales de investigación, no hay coste de proveedor, no hay margen calculado. Como `content-generator` y `store-sync` dependen de tener un `CandidatoProducto` aprobado, `product-scout` es el primer pipeline que hay que construir — es la fuente de todo lo demás.
 
@@ -39,7 +39,7 @@ _Ninguna — este es el primer cambio del proyecto; `openspec/specs/` está vac�
 
 ## Impacto
 
-- **Código nuevo**: `src/integrations/metaAdLibrary/`, `src/integrations/tiktokCreativeCenter/`, `src/integrations/googleTrends/`, `src/integrations/bigbuy/` (implementa el contrato `ClienteProveedor`), `src/integrations/tipos/clienteProveedor.ts` (interfaz compartida), `src/services/servicioProductScout.ts`, `src/services/margenNeto.ts` (función compartida), `src/repositories/repositorioCandidatoProducto.ts`, `repositorioSenalInvestigacion.ts`, `repositorioProductoProveedor.ts`, `src/controllers/` y `src/routes/` bajo `/api/admin/candidatos-producto`.
+- **Código nuevo**: `backend/src/integrations/metaAdLibrary/`, `backend/src/integrations/tiktokCreativeCenter/`, `backend/src/integrations/googleTrends/`, `backend/src/integrations/bigbuy/` (implementa el contrato `ClienteProveedor`), `backend/src/integrations/tipos/clienteProveedor.ts` (interfaz compartida), `backend/src/services/servicioProductScout.ts`, `backend/src/services/margenNeto.ts` (función compartida), `backend/src/repositories/repositorioCandidatoProducto.ts`, `repositorioSenalInvestigacion.ts`, `repositorioProductoProveedor.ts`, `backend/src/controllers/` y `backend/src/routes/` bajo `/api/admin/candidatos-producto`.
 - **Esquema**: nuevas tablas Prisma `Nicho`, `CandidatoProducto`, `SenalInvestigacion`, `ProductoProveedor` (ver `docs/data-model.md`).
 - **Documentación**: ninguna actualización de `docs/` prevista más allá de lo ya reflejado en `docs/data-model.md` y `docs/api-spec.yml`; si el diseño descubre un campo o regla no documentada, se actualiza antes de implementar.
 - **Credenciales nuevas**: `META_AD_LIBRARY_API_TOKEN`, `TIKTOK_CREATIVE_CENTER_API_KEY`, `BIGBUY_API_KEY` (Google Trends normalmente no requiere key). Todas de solo lectura — ninguna de estas APIs puede gastar dinero.

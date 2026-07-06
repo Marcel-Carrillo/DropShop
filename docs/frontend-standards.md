@@ -21,9 +21,9 @@ Este frontend es **únicamente un dashboard interno de admin**. No hay tienda de
 
 ## 3. Arquitectura
 
-* **Capa de servicios** (`src/services/`): `servicioCandidatoProducto.ts`, `servicioActivoContenido.ts`, `servicioCampana.ts`, `servicioTienda.ts` — un módulo por recurso de la API de admin, llamando a `/api/admin/...`.
-* **Componentes** (`src/components/`): componentes funcionales con hooks, React Bootstrap para Card/Table/Badge/Alert/Spinner/Form.
-* **Enrutado** (`src/App.tsx`): rutas definidas centralmente.
+* **Capa de servicios** (`frontend/src/services/`): `servicioCandidatoProducto.ts`, `servicioActivoContenido.ts`, `servicioCampana.ts`, `servicioTienda.ts` — un módulo por recurso de la API de admin, llamando a `/api/admin/...`.
+* **Componentes** (`frontend/src/components/`): componentes funcionales con hooks, React Bootstrap para Card/Table/Badge/Alert/Spinner/Form.
+* **Enrutado** (`frontend/src/App.tsx`): rutas definidas centralmente.
 
 ## 4. Rutas Recomendadas
 

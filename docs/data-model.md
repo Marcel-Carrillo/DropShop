@@ -47,7 +47,7 @@ Validación: un `CandidatoProducto` no puede crearse sin al menos una `SenalInve
 
 * `id`
 * `candidatoProductoId` → `CandidatoProducto`
-* `fuente`: `meta_ad_library` | `tiktok_creative_center` | `google_trends` | `bigbuy`
+* `fuente`: `meta_ad_library` | `tiktok_creative_center` | `google_trends` | `bigbuy` | `spocket` | `innovagoods` | `alibaba_group` | `zentrada` | `dp`
 * `obtenidoEn`
 * `cargaUtil`: subconjunto estructurado de la respuesta cruda de la API
 * `creadoEn`

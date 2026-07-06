@@ -25,11 +25,11 @@ Este backend está orientado a pipelines/servicios, no es una API CRUD en capas 
 
 Cada pipeline se estructura en tres capas:
 
-1. **Clientes de integración** (`src/integrations/`) — un módulo por API externa (Shopify, Meta Ad Library, Meta Marketing, TikTok Creative Center, Google Trends, BigBuy, Claude). Ver `docs/integrations-standards.md` para las reglas que rigen esta capa. Los servicios del backend nunca deben llamar directamente a una API externa; deben llamar al cliente de integración.
-2. **Servicios** (`src/services/`) — orquestan la lógica de negocio: `servicioProductScout.ts`, `servicioGeneradorContenido.ts`, `servicioSyncTienda.ts`, `servicioCampana.ts`. Los servicios llaman a los clientes de integración y a los repositorios, aplican las reglas de negocio (cálculo de margen, reglas de presupuesto, validaciones de aprobación), y son el núcleo testeable por unidad del sistema.
-3. **Repositorios** (`src/repositories/`) — acceso a datos basado en Prisma, uno por agregado (`repositorioCandidatoProducto.ts`, `repositorioActivoContenido.ts`, `repositorioCampanaPublicitaria.ts`, etc.). Los servicios nunca llaman a Prisma directamente.
+1. **Clientes de integración** (`backend/src/integrations/`) — un módulo por API externa (Shopify, Meta Ad Library, Meta Marketing, TikTok Creative Center, Google Trends, BigBuy y demás proveedores, Claude). Ver `docs/integrations-standards.md` para las reglas que rigen esta capa. Los servicios del backend nunca deben llamar directamente a una API externa; deben llamar al cliente de integración.
+2. **Servicios** (`backend/src/services/`) — orquestan la lógica de negocio: `servicioProductScout.ts`, `servicioGeneradorContenido.ts`, `servicioSyncTienda.ts`, `servicioCampana.ts`. Los servicios llaman a los clientes de integración y a los repositorios, aplican las reglas de negocio (cálculo de margen, reglas de presupuesto, validaciones de aprobación), y son el núcleo testeable por unidad del sistema.
+3. **Repositorios** (`backend/src/repositories/`) — acceso a datos basado en Prisma, uno por agregado (`repositorioCandidatoProducto.ts`, `repositorioActivoContenido.ts`, `repositorioCampanaPublicitaria.ts`, etc.). Los servicios nunca llaman a Prisma directamente.
 
-La capa de presentación (`src/controllers/`, `src/routes/`) es una API de admin de Express delgada, usada solo por el dashboard interno — no hay ninguna API pública de cara al cliente en este repositorio.
+La capa de presentación (`backend/src/controllers/`, `backend/src/routes/`) es una API de admin de Express delgada, usada solo por el dashboard interno — no hay ninguna API pública de cara al cliente en este repositorio.
 
 ## 3. Reglas de Negocio Aplicadas en Código
 

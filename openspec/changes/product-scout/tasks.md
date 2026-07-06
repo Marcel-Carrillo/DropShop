@@ -1,4 +1,4 @@
-## 0. Rama de Feature (DEBE SER EL PRIMER PASO)
+﻿## 0. Rama de Feature (DEBE SER EL PRIMER PASO)
 
 - [ ] 0.1 Aplicar `ai-specs/skills/using-git-worktrees/SKILL.md` para decidir si trabajar en el checkout actual o en un worktree dedicado.
 - [ ] 0.2 Crear la rama `feature/product-scout` desde `develop` (nunca desde `master`/`main`).
@@ -11,16 +11,16 @@
 
 ## 2. Función Compartida de Margen Neto
 
-- [ ] 2.1 Implementar `src/services/margenNeto.ts` con `calcularMargenNeto({ precioVenta, precioCoste, tasaIva, comisionPasarela, cpaEstimado })`.
+- [ ] 2.1 Implementar `backend/src/services/margenNeto.ts` con `calcularMargenNeto({ precioVenta, precioCoste, tasaIva, comisionPasarela, cpaEstimado })`.
 - [ ] 2.2 Tests unitarios de `margenNeto.ts`: caso con datos completos, caso con coste faltante, caso con CPA faltante (debe devolver `null`, nunca un valor parcial).
 
 ## 3. Clientes de Integración (solo lectura)
 
-- [ ] 3.1 Cliente Meta Ad Library API en `src/integrations/metaAdLibrary/`.
-- [ ] 3.2 Cliente TikTok Creative Center en `src/integrations/tiktokCreativeCenter/`.
-- [ ] 3.3 Evaluar y fijar la librería Node no oficial para Google Trends (ver Pregunta Abierta en `design.md`); implementar `src/integrations/googleTrends/`.
-- [ ] 3.4 Definir el contrato compartido `ClienteProveedor` en `src/integrations/tipos/clienteProveedor.ts` (`buscarProductos(termino): Promise<ProductoProveedorCandidato[]>`).
-- [ ] 3.5 Cliente BigBuy API en `src/integrations/bigbuy/` implementando `ClienteProveedor` (catálogo, coste, IVA, stock).
+- [ ] 3.1 Cliente Meta Ad Library API en `backend/src/integrations/metaAdLibrary/`.
+- [ ] 3.2 Cliente TikTok Creative Center en `backend/src/integrations/tiktokCreativeCenter/`.
+- [ ] 3.3 Evaluar y fijar la librería Node no oficial para Google Trends (ver Pregunta Abierta en `design.md`); implementar `backend/src/integrations/googleTrends/`.
+- [ ] 3.4 Definir el contrato compartido `ClienteProveedor` en `backend/src/integrations/tipos/clienteProveedor.ts` (`buscarProductos(termino): Promise<ProductoProveedorCandidato[]>`).
+- [ ] 3.5 Cliente BigBuy API en `backend/src/integrations/bigbuy/` implementando `ClienteProveedor` (catálogo, coste, IVA, stock).
 - [ ] 3.6 Backoff exponencial con tope de reintentos y distinción explícita entre error de límite de tasa y "cero resultados" en los clientes de este cambio.
 - [ ] 3.7 Añadir `META_AD_LIBRARY_API_TOKEN`, `TIKTOK_CREATIVE_CENTER_API_KEY`, `BIGBUY_API_KEY` a `.env.example` y `docs/development_guide.md`.
 - [ ] 3.8 No implementar los clientes de Spocket, InnovaGoods, Alibaba Group, Zentrada, ni DP en este cambio — confirmar primero su tipo de acceso (ver `design.md` Preguntas Abiertas) en un cambio de OpenSpec separado.

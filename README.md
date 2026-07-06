@@ -30,6 +30,16 @@ Conceptos de dominio principales:
 
 ```text
 .
+├── backend/                          # Node.js/TypeScript/Express/Prisma — pipelines y API de admin
+│   ├── src/
+│   │   ├── integrations/              # Clientes de API externas
+│   │   ├── services/                  # Lógica de negocio
+│   │   ├── repositories/              # Acceso a datos vía Prisma
+│   │   ├── controllers/ routes/       # API de admin
+│   │   └── index.ts
+│   ├── prisma/schema.prisma
+│   └── package.json
+├── frontend/                         # React/TypeScript — dashboard de admin (pendiente de scaffoldear)
 ├── docs/                             # Estándares de desarrollo y especificaciones
 │   ├── base-standards.md             # Reglas de desarrollo fundamentales
 │   ├── backend-standards.md          # Estándares de servicios/repositorios/API de admin de backend

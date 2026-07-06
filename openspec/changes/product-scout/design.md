@@ -1,6 +1,6 @@
-## Contexto
+﻿## Contexto
 
-Hoy no existe `src/` en el repositorio: ni clientes de integración, ni servicios, ni esquema de Prisma. `product-scout` es el primer pipeline que se implementa, así que este diseño también fija el patrón de capas (cliente de integración → servicio → repositorio) que `content-generator` y `store-sync` reutilizarán después.
+El proyecto Node ya está scaffoldeado en `backend/` (package.json, tsconfig, Prisma, Jest, ESLint — ver `docs/development_guide.md`), pero todavía no existen clientes de integración, servicios, ni modelos de negocio dentro de `backend/src/`. `product-scout` es el primer pipeline que se implementa, así que este diseño también fija el patrón de capas (cliente de integración → servicio → repositorio) que `content-generator` y `store-sync` reutilizarán después.
 
 El pipeline debe combinar fuentes externas de solo lectura:
 
@@ -30,11 +30,11 @@ Ninguna de estas fuentes puede gastar dinero, a diferencia de la Meta Marketing 
 
 ## Decisiones
 
-1. **Un módulo de integración por proveedor, sin SDK filtrado.** `src/integrations/metaAdLibrary/`, `tiktokCreativeCenter/`, `googleTrends/`, `bigbuy/`, cada uno exponiendo solo funciones tipadas (`buscarSenales(nicho): Promise<SenalCruda[]>`, etc.), nunca el objeto de respuesta HTTP crudo. Los proveedores de catálogo (`bigbuy/` y, en el futuro, `spocket/`, `innovagoods/`, `alibabaGroup/`, `zentrada/`, `dp/`) además implementan el contrato compartido `ClienteProveedor` definido en `src/integrations/tipos/clienteProveedor.ts` (ver decisión 4). Alternativa descartada: un cliente genérico único con adaptadores para todo (búsqueda de señales + catálogo) — se descarta porque diluye la trazabilidad por proveedor que exige `docs/integrations-standards.md` §2; en su lugar, solo los clientes de catálogo comparten un contrato común, porque son intercambiables entre sí (todos resuelven "coste + stock de un producto"), mientras que Meta/TikTok/Trends no lo son entre sí.
+1. **Un módulo de integración por proveedor, sin SDK filtrado.** `backend/src/integrations/metaAdLibrary/`, `tiktokCreativeCenter/`, `googleTrends/`, `bigbuy/`, cada uno exponiendo solo funciones tipadas (`buscarSenales(nicho): Promise<SenalCruda[]>`, etc.), nunca el objeto de respuesta HTTP crudo. Los proveedores de catálogo (`bigbuy/` y, en el futuro, `spocket/`, `innovagoods/`, `alibabaGroup/`, `zentrada/`, `dp/`) además implementan el contrato compartido `ClienteProveedor` definido en `backend/src/integrations/tipos/clienteProveedor.ts` (ver decisión 4). Alternativa descartada: un cliente genérico único con adaptadores para todo (búsqueda de señales + catálogo) — se descarta porque diluye la trazabilidad por proveedor que exige `docs/integrations-standards.md` §2; en su lugar, solo los clientes de catálogo comparten un contrato común, porque son intercambiables entre sí (todos resuelven "coste + stock de un producto"), mientras que Meta/TikTok/Trends no lo son entre sí.
 
 2. **Google Trends vía librería Node no oficial** (p. ej. `google-trends-api` en npm), documentando explícitamente que no hay API oficial y que el cliente puede romperse si Google cambia el scraping interno. Alternativa descartada: omitir Google Trends del v1 — se mantiene porque el playbook original ya lo usaba como señal de validación cruzada y su ausencia debilitaría `SenalInvestigacion.fuente = google_trends`.
 
-3. **Función de margen neto única y compartida**: `src/services/margenNeto.ts`, exporta `calcularMargenNeto({ precioVenta, precioCoste, tasaIva, comisionPasarela, cpaEstimado })`. Ninguna otra parte del código puede reimplementar este cálculo. Alternativa descartada: calcular el margen inline dentro de `servicioProductScout.ts` — se descarta porque `docs/backend-standards.md` §3 exige una función compartida no duplicable, precisamente para no repetir el error de "Nova".
+3. **Función de margen neto única y compartida**: `backend/src/services/margenNeto.ts`, exporta `calcularMargenNeto({ precioVenta, precioCoste, tasaIva, comisionPasarela, cpaEstimado })`. Ninguna otra parte del código puede reimplementar este cálculo. Alternativa descartada: calcular el margen inline dentro de `servicioProductScout.ts` — se descarta porque `docs/backend-standards.md` §3 exige una función compartida no duplicable, precisamente para no repetir el error de "Nova".
 
 4. **Emparejamiento vía contrato `ClienteProveedor` genérico**, no acoplado a BigBuy:
 
@@ -52,7 +52,7 @@ Ninguna de estas fuentes puede gastar dinero, a diferencia de la Meta Marketing 
 
 ## Riesgos / Compensaciones
 
-- **[Riesgo]** El cliente no oficial de Google Trends puede romperse sin aviso (no hay SLA). → **Mitigación**: aislar toda la lógica de scraping en `src/integrations/googleTrends/`, con un test de contrato que se ejecute manualmente antes de cada release, y degradar con gracia (`SenalInvestigacion` marcada como no disponible) en vez de fallar todo el pipeline.
+- **[Riesgo]** El cliente no oficial de Google Trends puede romperse sin aviso (no hay SLA). → **Mitigación**: aislar toda la lógica de scraping en `backend/src/integrations/googleTrends/`, con un test de contrato que se ejecute manualmente antes de cada release, y degradar con gracia (`SenalInvestigacion` marcada como no disponible) en vez de fallar todo el pipeline.
 - **[Riesgo]** Los límites de tasa de Meta Ad Library y TikTok Creative Center son estrictos y mal documentados. → **Mitigación**: backoff exponencial con tope de reintentos (`docs/integrations-standards.md` §3) y caché de lectura con TTL, guardando siempre el `fetchedAt` real, no el de lectura de caché.
 - **[Riesgo]** El emparejamiento automático por palabra clave con el catálogo de proveedor puede producir falsos positivos (producto equivocado con el mismo nombre genérico). → **Mitigación**: en v1, el emparejamiento se muestra como "candidato sugerido" en la respuesta de `GET /candidatos-producto/{id}` pero no se oculta el dato crudo de búsqueda; una persona revisa antes de aprobar. No se decide todavía si hará falta un endpoint de re-emparejamiento manual (ver Preguntas Abiertas).
 - **[Riesgo]** Sin scoring real, `product-scout` podría devolver demasiados candidatos de baja calidad para revisión manual. → **Mitigación**: aceptable para v1 dado el modelo de validación manual; se prioriza no fabricar datos sobre optimizar el ranking.

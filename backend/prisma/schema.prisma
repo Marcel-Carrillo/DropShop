@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EstadoCandidatoProducto {
+  candidato
+  aprobado
+  rechazado
+  activo
+  eliminado
+}
+
+enum FuenteSenalInvestigacion {
+  meta_ad_library
+  tiktok_creative_center
+  google_trends
+  bigbuy
+  spocket
+  innovagoods
+  alibaba_group
+  zentrada
+  dp
+}
+
+enum NombreProveedor {
+  bigbuy
+  spocket
+  innovagoods
+  alibaba_group
+  zentrada
+  dp
+}
+
+model Nicho {
+  id     String  @id @default(cuid())
+  nombre String
+  notas  String?
+
+  creadoEn DateTime @default(now())
+
+  candidatosProducto CandidatoProducto[]
+}
+
+model CandidatoProducto {
+  id      String @id @default(cuid())
+  nichoId String
+  nicho   Nicho  @relation(fields: [nichoId], references: [id])
+
+  nombre             String
+  estado             EstadoCandidatoProducto @default(candidato)
+  margenNetoEstimado Float?
+
+  aprobadoEn DateTime?
+  aprobadoPor String?
+
+  creadoEn DateTime @default(now())
+
+  senalesInvestigacion SenalInvestigacion[]
+  productosProveedor   ProductoProveedor[]
+
+  @@index([nichoId])
+  @@index([estado])
+}
+
+model SenalInvestigacion {
+  id                  String            @id @default(cuid())
+  candidatoProductoId String
+  candidatoProducto   CandidatoProducto @relation(fields: [candidatoProductoId], references: [id])
+
+  fuente     FuenteSenalInvestigacion
+  obtenidoEn DateTime
+  cargaUtil  Json
+
+  creadoEn DateTime @default(now())
+
+  @@index([candidatoProductoId])
+}
+
+model ProductoProveedor {
+  id                  String            @id @default(cuid())
+  candidatoProductoId String
+  candidatoProducto   CandidatoProducto @relation(fields: [candidatoProductoId], references: [id])
+
+  nombreProveedor NombreProveedor
+  refProveedor    String
+  precioCoste     Float
+  tasaIva         Float
+  estadoStock     String
+
+  obtenidoEn DateTime
+
+  @@index([candidatoProductoId])
+}

@@ -7,30 +7,65 @@ alwaysApply: false
 
 # Guía de Desarrollo
 
-Este es un documento vivo — se irá completando a medida que se construya realmente el andamiaje de backend/frontend. No tratar las entradas de abajo como implementadas; listan lo que hará falta.
+Este es un documento vivo — se irá completando a medida que se construya realmente el andamiaje de backend/frontend.
 
-## Stack Tecnológico Planificado
+## Stack Tecnológico
 
 * Backend: Node.js, TypeScript, Express, Prisma, PostgreSQL
-* Frontend: React, TypeScript, React Router, React Bootstrap, Axios
-* Testing: Jest, React Testing Library, Playwright
+* Frontend: React, TypeScript, React Router, React Bootstrap, Axios (todavía sin scaffoldear — ver `frontend/README.md`)
+* Testing: Jest (backend), React Testing Library y Playwright (frontend, cuando exista)
+* Gestor de paquetes: **npm**
 
-## Variables de Entorno Requeridas (planificadas)
+## Estructura del Repositorio (decidido 2026-07-06)
 
-Ninguna de estas existe todavía — esta es la lista a partir de la cual crear `.env.example` una vez que se monte el andamiaje de los clientes de integración:
+Monorepo con `backend/` y `frontend/` separados:
 
-* `DATABASE_URL` — cadena de conexión a PostgreSQL
-* `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_ADMIN_API_TOKEN` — Shopify Admin API (la tienda aún no está creada, ver notas del proyecto)
-* `META_AD_LIBRARY_API_TOKEN` — Meta Ad Library API (investigación, gratuita/oficial)
-* `META_MARKETING_API_TOKEN`, `META_AD_ACCOUNT_ID` — Meta Marketing API (con capacidad de gasto, sandbox/dry-run por defecto según `docs/integrations-standards.md`)
-* `TIKTOK_CREATIVE_CENTER_API_KEY` — datos de investigación de TikTok
-* `BIGBUY_API_KEY` — catálogo/coste/stock de proveedor
-* `ANTHROPIC_API_KEY` — API de Claude para generación de contenido
+```text
+backend/    # Node.js/TypeScript/Express/Prisma — pipelines y API de admin
+frontend/   # React/TypeScript — dashboard de admin (pendiente de scaffoldear)
+```
 
-## Configuración Inicial (por definir)
+Cada uno tiene su propio `package.json`. No hay `package.json` en la raíz del repo.
 
-El gestor de paquetes, la estructura del monorepo (repo único vs. división `backend/`/`frontend/` como en ProyectoPrueba), la configuración de Docker/Postgres local, y la estrategia de datos semilla todavía no están decididos. Decidir y documentar esto aquí antes o durante el primer cambio de OpenSpec estilo `backend-project-setup`, siguiendo el enfoque usado en las especificaciones `backend-project-setup` y `frontend-skeleton` de ProyectoPrueba.
+## Variables de Entorno Requeridas
 
-## Comandos de Testing (por definir)
+Definidas en `backend/.env.example`. Estado actual:
 
-Se completarán una vez que existan los scripts de `package.json` (`npm test`, `npm run lint`, etc.), siguiendo el mismo patrón que `backend/package.json` y `frontend/package.json` de ProyectoPrueba.
+* `DATABASE_URL` — cadena de conexión a PostgreSQL. **Configuración local de Postgres/Docker todavía pendiente.**
+* `META_AD_LIBRARY_API_TOKEN` — Meta Ad Library API (investigación, gratuita/oficial). Implementado en `product-scout`.
+* `TIKTOK_CREATIVE_CENTER_API_KEY` — datos de investigación de TikTok. Implementado en `product-scout`.
+* `BIGBUY_API_KEY` — catálogo/coste/stock de BigBuy (único proveedor con acceso confirmado). Implementado en `product-scout`.
+* `PORT` — puerto del servidor Express (por defecto `3000`).
+
+Pendientes de futuros cambios (no existen todavía):
+
+* `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_ADMIN_API_TOKEN` — Shopify Admin API (la tienda aún no está creada).
+* `META_MARKETING_API_TOKEN`, `META_AD_ACCOUNT_ID` — Meta Marketing API (con capacidad de gasto, sandbox/dry-run por defecto según `docs/integrations-standards.md`).
+* `ANTHROPIC_API_KEY` — API de Claude para generación de contenido.
+* Credenciales de Spocket, InnovaGoods, Alibaba Group, Zentrada, DP — pendientes de confirmar su tipo de acceso (ver `docs/integrations-standards.md` §1.1).
+
+## Configuración Inicial
+
+* Gestor de paquetes: **npm** (usar `npm ci` cuando exista `package-lock.json`, `npm install` para instalar por primera vez).
+* Base de datos local (Postgres) y estrategia de datos semilla: **todavía pendientes** — no se ha decidido si se usa Docker Compose local o una instancia gestionada, ni hay ningún seed script todavía.
+* Entorno de despliegue: no decidido (ver `docs/base-standards.md` §8).
+
+## Comandos (backend/)
+
+Ejecutar desde `backend/`:
+
+```bash
+npm install          # instalar dependencias
+npm run dev          # levantar en modo desarrollo (ts-node-dev)
+npm run build         # compilar a dist/
+npm start             # ejecutar el build compilado
+npm test              # tests con Jest
+npm run lint          # ESLint
+npm run typecheck     # tsc --noEmit
+npm run prisma:generate  # regenerar el cliente de Prisma tras cambios de schema
+npm run prisma:migrate   # crear/aplicar una migración (requiere DATABASE_URL apuntando a una base real)
+```
+
+## Comandos (frontend/)
+
+Pendientes — el proyecto de frontend todavía no está scaffoldeado (ver `frontend/README.md`).
