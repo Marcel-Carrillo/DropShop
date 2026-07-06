@@ -31,7 +31,7 @@ Cada uno tiene su propio `package.json`. No hay `package.json` en la raíz del r
 
 Definidas en `backend/.env.example`. Estado actual:
 
-* `DATABASE_URL` — cadena de conexión a PostgreSQL. **Configuración local de Postgres/Docker todavía pendiente.**
+* `DATABASE_URL` — cadena de conexión a PostgreSQL. Con `backend/docker-compose.yml` (ver abajo), es `postgresql://dropshop:dropshop@localhost:5432/dropshop?schema=public`.
 * `META_AD_LIBRARY_API_TOKEN` — Meta Ad Library API (investigación, gratuita/oficial). Implementado en `product-scout`.
 * `TIKTOK_CREATIVE_CENTER_API_KEY` — datos de investigación de TikTok. Implementado en `product-scout`.
 * `BIGBUY_API_KEY` — catálogo/coste/stock de BigBuy (único proveedor con acceso confirmado). Implementado en `product-scout`.
@@ -47,14 +47,15 @@ Pendientes de futuros cambios (no existen todavía):
 ## Configuración Inicial
 
 * Gestor de paquetes: **npm** (usar `npm ci` cuando exista `package-lock.json`, `npm install` para instalar por primera vez).
-* Base de datos local (Postgres) y estrategia de datos semilla: **todavía pendientes** — no se ha decidido si se usa Docker Compose local o una instancia gestionada, ni hay ningún seed script todavía.
-* Entorno de despliegue: no decidido (ver `docs/base-standards.md` §8).
+* Base de datos local: **Docker Compose** (`backend/docker-compose.yml`, servicio `postgres`, Postgres 16). Levantar con `docker compose up -d` desde `backend/`. Estrategia de datos semilla (seed script): todavía pendiente, no existe ninguno todavía.
+* Entorno de despliegue: no decidido (ver `docs/base-standards.md` §8) — Docker Compose es solo para desarrollo local, no implica una decisión de despliegue en producción.
 
 ## Comandos (backend/)
 
 Ejecutar desde `backend/`:
 
 ```bash
+docker compose up -d # levantar Postgres local
 npm install          # instalar dependencias
 npm run dev          # levantar en modo desarrollo (ts-node-dev)
 npm run build         # compilar a dist/
